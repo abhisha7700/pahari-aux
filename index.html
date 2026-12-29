@@ -33,6 +33,7 @@ window.addEventListener("appinstalled",function(){
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
 <title>Pahari Song Site — Pahari Aux</title>
+<link rel="dns-prefetch" href="https://www.youtube-nocookie.com">
 <link rel="dns-prefetch" href="https://www.youtube.com">
 <link rel="dns-prefetch" href="https://i.ytimg.com">
 <script>/* Kamzor phone pehchan — CSS paint se pehle, taaki pehli
@@ -357,6 +358,10 @@ body.toofaan .scene{animation:sceneShake .45s ease-in-out infinite alternate}
  background-size:150px 190px,230px 280px,95px 130px;background-position:12px 30px,70px 90px,40px 10px}
 #deck>*{position:relative;z-index:1}
 #deck.on{display:flex;flex-direction:column}
+/* NAUX prewarm: pehle tap par players garam hote hain — deck
+   render hota hai (display:none me YouTube player so jata hai)
+   par dikhta nahi, tap bhi nahi leta; Play par .on ban jata hai */
+#deck.prewarm{display:flex;flex-direction:column;visibility:hidden;pointer-events:none}
 /* ===== My nati video background =====
    Only Abhishek's own uploaded nati video (added on-device)
    fills the player behind the controls: muted loop, cover-crop
@@ -497,19 +502,33 @@ body.toofaan .scene{animation:sceneShake .45s ease-in-out infinite alternate}
    branding hai, hat nahi sakti), par dabane se kuch nahi khulega.
    Gaana bajte hi window collapse hoti hai aur shield bhi gayab;
    blocked-embed panel (player-blocked) par shield nahi lagti,
-   taaki wahan ka open-button dab sake. */
-.yt-shield{position:absolute;inset:0;z-index:2;display:none;pointer-events:none;--hole-w:88px;--hole-h:62px}
+   taaki wahan ka open-button dab sake.
+   Ad Skip hole: kabhi-kabhi pehle gaane se pehle YouTube ad aa
+   jati hai aur uska Skip button bottom-right me hota hai — shield
+   poori band ho to Skip dab hi nahi pata tha. Isliye bottom-right
+   corner me ek chhota hole khula hai (neeche wali 30px ki patti
+   phir bhi band hai, taaki progress bar / YouTube logo wali row
+   na dabe). Tradeoff: us hole me tap video tak jata hai — ad ke
+   time Skip dabega, bina ad ke wahan tap karne se gaana hi shuru
+   hoga; title/channel/Watch-on-YouTube wali jagah (upar aur
+   bottom-left) ab bhi band hai. */
+.yt-shield{position:absolute;inset:0;z-index:2;display:none;pointer-events:none;--hole-w:88px;--hole-h:62px;--skip-w:118px;--skip-b:30px}
 #deck.needs-native:not(.player-blocked) .yt-shield{display:block}
+/* gaana mute baj raha ho aur window isliye khuli ho, to
+   bottom-left speaker wala hissa bhi khula — sound on
+   wahi se hoga, warna shield use bhi rok deti */
+#deck.sound-reveal .yt-shield .ys-bottom{left:96px}
 .yt-shield .ys-block{position:absolute;background:transparent;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .yt-shield .ys-top{left:0;right:0;top:0;height:calc(50% - var(--hole-h)/2)}
-.yt-shield .ys-bottom{left:0;right:0;bottom:0;height:calc(50% - var(--hole-h)/2)}
+.yt-shield .ys-bottom{left:0;right:var(--skip-w);bottom:0;height:calc(50% - var(--hole-h)/2)}
+.yt-shield .ys-skip-below{right:0;bottom:0;width:var(--skip-w);height:var(--skip-b)}
 .yt-shield .ys-left{left:0;top:calc(50% - var(--hole-h)/2);height:var(--hole-h);width:calc(50% - var(--hole-w)/2)}
 .yt-shield .ys-right{right:0;top:calc(50% - var(--hole-h)/2);height:var(--hole-h);width:calc(50% - var(--hole-w)/2)}
 /* galat jagah tap ho to hole ke chaaron taraf halki marigold ring
    chamak kar red button ki taraf ishara karti hai */
 .yt-shield .ys-ring{position:absolute;left:50%;top:50%;width:var(--hole-w);height:var(--hole-h);transform:translate(-50%,-50%);border:2px solid var(--marigold);border-radius:14px;opacity:0;pointer-events:none;transition:opacity .18s ease}
 .yt-shield.hint .ys-ring{opacity:1}
-@media(max-width:640px) and (max-height:700px){.yt-shield{--hole-w:80px;--hole-h:56px}}
+@media(max-width:640px) and (max-height:700px){.yt-shield{--hole-w:80px;--hole-h:56px;--skip-w:104px}}
 @media (prefers-reduced-motion:reduce){.yt-shield .ys-ring{transition:none}}
 /* second player: cues the next song for the DJ crossfade; the
    current slot is the one the first-tap window shows.
@@ -3560,11 +3579,11 @@ if(w==="barf"||w==="night")document.body.setAttribute("data-weather",w);
         </div>
       </div>
       <div class="deck-right">
-        <p class="video-label" id="video-label">Pehli baar video par red &#9654; dabao &#8595;</p>
+        <p class="video-label" id="video-label">Video par red &#9654; dabao &#8595;</p>
         <div class="video-frame" id="video-frame">
           <div class="yt-slot" id="yt-slot"></div>
           <div class="yt-slot slot-spare" id="yt-slot-2" aria-hidden="true"></div>
-          <div class="yt-shield" id="yt-shield" aria-hidden="true"><span class="ys-block ys-top"></span><span class="ys-block ys-bottom"></span><span class="ys-block ys-left"></span><span class="ys-block ys-right"></span><span class="ys-ring"></span></div>
+          <div class="yt-shield" id="yt-shield" aria-hidden="true"><span class="ys-block ys-top"></span><span class="ys-block ys-bottom"></span><span class="ys-block ys-left"></span><span class="ys-block ys-right"></span><span class="ys-block ys-skip-below"></span><span class="ys-ring"></span></div>
           <div class="video-loading" id="video-loading">Getting the gaana ready…</div>
           <div class="panel-blocked" id="panel-blocked" hidden>
             <img id="panel-art" alt="" decoding="async" fetchpriority="low">
@@ -5036,14 +5055,12 @@ function updateSummary(){
     :"<span><b>Ye boli abhi khaali hai</b> — dusri boli chuno, mehfil wahan se chalegi.</span>");
 }
 /* ===== Deck player — in-page playback via the YouTube IFrame API =====
-   Purana classic flow, jaisa pehle confirm chala tha: set shuru
-   karte hi YouTube video window khulti hai, pehli baar video par
-   red \u25B6 dabana padta hai. Sound ke saath gaana bajte hi window
-   collapse ho jati hai aur pause/resume/skip/advance sab deck se
-   chalta hai. Koi auto-skip nahi, koi watchdog/retry timer nahi —
-   slow gaane ko poora time milta hai, sirf genuine embed error
-   par agla gaana lagta hai. Local mode me window kabhi nahi
-   dikhti. */
+   NAUX jaisa flow: Play tap par gaana seedha bajta hai, video
+   window chhupi rehti hai (deck-only). Sirf direct start fail
+   ho to purani window + red \u25B6 guidance + shield khulti hai,
+   sound aate hi collapse. Koi auto-skip nahi — slow gaane ko
+   poora time milta hai, sirf genuine embed error par agla
+   gaana lagta hai. Local mode me window kabhi nahi dikhti. */
 var HOOK_LEN=70;
 var PUBLIC_URL=location.origin+location.pathname;
 /* opened as a downloaded file (file://): the page and local songs work,
@@ -5061,7 +5078,7 @@ var yt={player:null,ready:false,apiReady:false,apiLoading:false,playing:false,
         readyTimer:null,tickTimer:null,
         iframe:null,advancing:false,muted:null,volume:100,targetVolume:100,wantSound:true,
         wantPlay:false,state:-1,blockedKind:null,
-        everPlayed:false,needsNative:false,loadFailed:false};
+        everPlayed:false,needsNative:false,nativeFallback:false,soundReveal:false,directTimer:null,loadFailed:false};
 /* ===== DJ song mix (crossfade) =====
    Two players swap roles: yt.cur is audible, yt.spareP cues the
    next song muted at its hook. On a jump the incoming song starts
@@ -5087,54 +5104,83 @@ function syncCurrentPlayer(){
  yt.player=yt.cur.player;yt.ready=yt.cur.ready;yt.state=yt.cur.state;
  syncSlots();
 }
-/* ===== Start flow (purana classic red ▶) =====
-   Set shuru karte hi deck khulta hai aur YouTube video window
-   dikhti hai — pehla gaana hook par cue khada rehta hai, guidance
-   hai "Pehli baar video par red ▶ dabao". Wahi ek tap sound
-   unlock karta hai: gaana bajte hi window collapse, phir saare
-   gaane deck se bajte/mix hote rehte hain, pause/resume/skip
-   sab deck se. Koi grace/fallback/watchdog timer nahi hai —
-   slow ya buffering gaana kitna bhi time le, skip/retry/fail
-   kabhi nahi hota; sirf genuine embed error par agla gaana
-   lagta hai. Ek baar sound unlock ho jaye to is session me
-   window phir kabhi nahi khulti. */
+/* ===== Start flow (NAUX jaisa direct start) =====
+   Play tap hi gesture hai: deck deck-only khulta hai (video
+   window chhupi), gaana hook se loadVideoById + unMute +
+   full volume + playVideo seedha usi tap me chalta hai —
+   koi red ▶ nahi. Players pehle tap (splash) par hi garam
+   ho jate hain (prewarmPlayers), isliye tap par player
+   ready milta hai; ready na ho to player isi tap me
+   autoplay embed ke saath banta hai. Agar ~2.5s me gaana
+   sound ke saath na baje (autoplay roka gaya / mute raha /
+   ad atki), tabhi purani video window + red ▶ guidance +
+   shield khulti hai (nativeFallback latch) — silent atka
+   kabhi nahi. Buffering ho to ek aur ~2.5s ki mohlat, phir
+   window. Koi auto-skip nahi, koi retry loop nahi: window
+   khulne ke baad bhi har play koshish seedhi hoti hai,
+   sound aate hi window collapse. Ek baar sound baj jaye
+   to is session me window phir kabhi nahi khulti. */
 function ensurePlayer(song){
  if(IS_FILE||!song||song.local)return false;
  if(!yt.apiReady||!window.YT||!YT.Player){loadAPI();return false}
  if(!yt.cur.player&&!yt.cur.creating){
   yt.cur.creating=true;createPlayerIn(yt.cur,song);
+ }else if(yt.cur.player&&!yt.cur.ready&&yt.cur.broken&&!yt.cur.creating){
+  /* prewarm wala player ready hi nahi hua (blocked/slow):
+     is tap me taaza player banao, autoplay embed ke saath */
+  yt.cur.creating=true;createPlayerIn(yt.cur,song);
  }
  return yt.ready;
+}
+function clearDirectTimer(){
+ if(yt.directTimer){clearTimeout(yt.directTimer);yt.directTimer=null}
+}
+/* sound sach me aa gaya: window collapse, fallback latch saaf */
+function markSoundOn(){
+ yt.everPlayed=true;yt.needsNative=false;yt.nativeFallback=false;yt.soundReveal=false;
+ clearDirectTimer();
+}
+function armDirectFallback(song){
+ clearDirectTimer();
+ if(yt.everPlayed||yt.nativeFallback||yt.loadFailed||IS_FILE)return;
+ yt.directTimer=setTimeout(function(){checkDirectStart(song,false)},2500);
+}
+function checkDirectStart(song,second){
+ yt.directTimer=null;
+ if(yt.everPlayed||yt.nativeFallback||yt.loadFailed)return;
+ if(!yt.deckOpen||!yt.wantPlay||state.mode==="local")return;
+ if(curSong()!==song)return; /* gaana badal gaya: naya attempt apna timer rakhega */
+ var muted=true,vol=0;
+ try{
+  if(yt.player&&yt.ready){
+   muted=!!(yt.player.isMuted&&yt.player.isMuted());
+   if(yt.player.getVolume)vol=yt.player.getVolume()||0;
+  }
+ }catch(e){}
+ if(yt.playing&&!muted&&vol>0){markSoundOn();updatePlayUI();return}
+ if(!second&&yt.state===3){
+  /* buffering: slow gaane ko mohlat — ek hi aur check,
+     phir window. Skip/retry kabhi nahi. */
+  yt.directTimer=setTimeout(function(){checkDirectStart(song,true)},2500);
+  return;
+ }
+ /* direct start nahi hua: purani window kholo — red ▶ /
+    sound-on / ad Skip, jo bhi atka hai wahi dikhega.
+    Shield waisa hi hai (beech wala hole + Skip hole). */
+ yt.nativeFallback=true;yt.needsNative=true;yt.soundReveal=!!yt.playing;
+ clearSkipLoading();
+ setAgent(yt.playing
+  ? "Video par sound on karo \u2014 phir gaana yahin bajega"
+  : firstTapAgent(),true);
+ updatePlayUI();
 }
 function startCurrentSong(seekHook){
  var song=curSong();if(!song||song.local)return;
  yt.wantPlay=true;yt.wantSound=true;yt.targetVolume=100;yt.volume=100;
  hideFallback();
- if(!yt.everPlayed){
-  /* pehli baar: window khuli, gaana hook par cue — red ▶ ka
-     intezaar, bina kisi timer ke. Pause se resume ho raha ho
-     to wahi position se play ki koshish, window tab bhi khuli
-     rehti hai jab tak sound na aaye. */
-  yt.needsNative=true;
-  clearSkipLoading(); /* pehla gaana lag raha hai, SKIP normal rahe */
-  if(yt.player&&yt.ready){
-   try{
-    yt.player.unMute();yt.player.setVolume(100);
-    if(!seekHook&&yt.songStarted&&yt.cur.cuedId===song.id){
-     yt.player.playVideo();
-    }else{
-     yt.player.cueVideoById({videoId:song.id,startSeconds:hookIn(song)});
-     yt.cur.cuedId=song.id;yt.cur.cuedSong=song;
-    }
-   }catch(e){}
-  }else{
-   ensurePlayer(song); /* player window ke andar banta hai, red ▶ ke saath */
-  }
-  setAgent(firstTapAgent(),true);
-  updatePlayUI();
-  return;
- }
- yt.needsNative=false;
+ /* window sirf tab dikhti hai jab direct start ek baar
+    fail hokar fallback khul chuka ho; warna deck-only */
+ yt.needsNative=!yt.everPlayed&&yt.nativeFallback;
  if(yt.player&&yt.ready){
   try{
    yt.player.unMute();yt.player.setVolume(100);
@@ -5147,14 +5193,17 @@ function startCurrentSong(seekHook){
     yt.player.unMute();yt.player.setVolume(100);yt.player.playVideo();
    }
   }catch(e){}
-  setSkipLoading(true); /* gaana bajte hi SKIP wapas */
-  setAgent("“"+song.t+"” lag raha hai…");
+  if(yt.everPlayed)setSkipLoading(true); /* gaana bajte hi SKIP wapas */
+  else clearSkipLoading(); /* pehla gaana: SKIP hamesha dab sake */
+  setAgent(yt.needsNative?firstTapAgent():"\u201C"+song.t+"\u201D lag raha hai\u2026",yt.needsNative);
  }else{
-  /* player isi tap ke andar banta hai; API abhi load ho raha
-     ho to onPlayerReady yahin se play karega */
+  /* player isi tap ke andar banta hai (autoplay embed);
+     API abhi load ho raha ho to onPlayerReady yahin se
+     play karega */
   ensurePlayer(song);
-  setAgent("Siddu garam ho raha hai… gaana lag raha hai",true);
+  setAgent(yt.needsNative?firstTapAgent():"Siddu garam ho raha hai\u2026 gaana lag raha hai",true);
  }
+ armDirectFallback(song);
  updatePlayUI();
 }
 /* ===== My nati video background =====
@@ -5486,22 +5535,23 @@ function setAgent(msg,force){
 }
 function firstTapAgent(){
  if(yt.loadFailed)return blockedAgentText();
- return "Pehli baar video par red \u25B6 dabao \u2014 phir gaana yahin bajega";
+ return "Video par red \u25B6 dabao \u2014 phir gaana yahin bajega";
 }
 function readyAgent(song){
  if(yt.loadFailed)return blockedAgentText();
- if(!yt.everPlayed)return firstTapAgent();
+ if(!yt.everPlayed&&yt.needsNative)return firstTapAgent();
  return "Ready \u2014 upar \u25B6 dabao, \u201C"+song.t+"\u201D shuru";
 }
 /* ---- sound: unmute loudly on every user play/resume/sound tap ---- */
 function syncVideoWindow(){
  var deck=$("deck");
  if(deck){deck.classList.toggle("needs-native",!!yt.needsNative||!!yt.loadFailed);
-  deck.classList.toggle("player-blocked",!!yt.loadFailed);}
+  deck.classList.toggle("player-blocked",!!yt.loadFailed);
+  deck.classList.toggle("sound-reveal",!!(yt.needsNative&&yt.soundReveal));}
  var label=$("video-label");
  var labelHTML=yt.loadFailed
   ? "Blocked here — open in your browser &#8595;"
-  : "Pehli baar video par red &#9654; dabao &#8595;";
+  : "Video par red &#9654; dabao &#8595;";
  if(label&&label.__h!==labelHTML){label.__h=labelHTML;label.innerHTML=labelHTML}
 }
 /* sound controls removed — playback is always full volume;
@@ -5722,6 +5772,7 @@ function msPlay(){
      baj gaya to onPlayerState window collapse kar dega */
   yt.wantPlay=true;yt.wantSound=true;yt.targetVolume=100;
   try{yt.player.unMute();yt.player.setVolume(100);yt.player.playVideo()}catch(e){}
+  armDirectFallback(curSong());
   updatePlayUI();return;
  }
  togglePlay(); /* local + resume dono yahin se, wahin position se */
@@ -6176,6 +6227,8 @@ function loadAPI(){
   if(yt.deckOpen&&curSong()&&!curSong().local){
    ensurePlayer(curSong());
    preloadSpare();
+  }else if(prewarmWanted){
+   doPrewarm(); /* pehla tap ho chuka: players garam karo */
   }
   syncNatiPlayback(); /* keep my nati video in step with the gaana */
  };
@@ -6189,16 +6242,20 @@ function loadAPI(){
  document.head.appendChild(tag);
 }
 function embedSrc(song,muted,autoplay){
- /* pehli baar autoplay band: video par purana red \u25B6 dikhta
-    hai, wahi tap sound unlock karta hai. Sound unlock ho jane
-    ke baad current player autoplay=1 + mute=0 se banta hai.
-    Spare (agla gaana) muted cue hota hai. */
+ /* Play tap me banta current player autoplay=1 + mute=0 ke
+    saath banta hai — tap hi gesture hai, gaana seedha bajta
+    hai (NAUX jaisa). Cue/prewarm (wantPlay band) aur spare
+    (agla gaana) autoplay ke bina, spare muted cue hota hai. */
  var params=["enablejsapi=1","playsinline=1","autoplay="+(autoplay?1:0),"mute="+(muted?1:0),"rel=0",
              "iv_load_policy=3","fs=1","start="+hookIn(song)];
  if(/^https?:$/.test(window.location.protocol)&&window.location.origin&&window.location.origin!=="null"){
   params.push("origin="+encodeURIComponent(window.location.origin));
  }
- return "https://www.youtube.com/embed/"+song.id+"?"+params.join("&");
+ /* youtube-nocookie host: NAUX jaise sites yahi use karti hain,
+    isme ad aane ke chance kam hote hain (pakki guarantee nahi —
+    ad YouTube ke haath me hai). Player waisa hi chalta hai:
+    pehli baar red ▶, hook se shuru, sab same. */
+ return "https://www.youtube-nocookie.com/embed/"+song.id+"?"+params.join("&");
 }
 function createPlayer(song){createPlayerIn(yt.cur,song)}
 function createPlayerIn(w,song){
@@ -6208,10 +6265,10 @@ function createPlayerIn(w,song){
  var slot=$(w.slotId);if(!slot||!song)return;
  slot.innerHTML="";
  var iframe=document.createElement("iframe");
- /* sound unlock ho chuka ho aur play manga gaya ho tabhi embed
-    autoplay ke saath banta hai; pehli baar red \u25B6 wala cued
-    player banta hai, cue/spare bhi autoplay ke bina bante hain */
- iframe.src=embedSrc(song,w!==yt.cur,isCur&&yt.wantPlay&&yt.everPlayed&&!yt.loadFailed);
+ /* play manga gaya ho to embed autoplay ke saath banta hai
+    (isi tap ka gesture); cue/prewarm/spare autoplay ke
+    bina bante hain, spare muted rehta hai */
+ iframe.src=embedSrc(song,w!==yt.cur,isCur&&yt.wantPlay&&!yt.loadFailed);
  iframe.title=song.t+" — "+song.a+" (YouTube player)";
  iframe.setAttribute("allow","accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen");
  iframe.setAttribute("allowfullscreen","");
@@ -6227,13 +6284,14 @@ function createPlayerIn(w,song){
   clearTimeout(yt.readyTimer);
   yt.readyTimer=setTimeout(function(){
    if(yt.ready)return;
-   yt.cur.creating=false; /* allow a fresh attempt */
+   yt.cur.creating=false;yt.cur.broken=true; /* allow a fresh attempt */
    if(yt.deckOpen)
     showFallback("Player load nahi ho paya. Dobara Play dabao, ya ye gaana YouTube par chalao:",true);
   },10000);
  }
  try{
   w.player=new YT.Player(iframe,{
+   host:"https://www.youtube-nocookie.com",
    events:{
     onReady:function(){onPlayerReadyFor(w)},
     onStateChange:function(e){onPlayerStateFor(w,e)},
@@ -6244,8 +6302,60 @@ function createPlayerIn(w,song){
  if(isCur)syncCurrentPlayer();
  syncSlots();
 }
+/* ===== NAUX prewarm: pehla tap hi players garam kar deta hai =====
+   Splash tap (ya koi bhi pehla pointer/key tap) par dono
+   nocookie players chhupe hue ban jate hain — current cued,
+   spare muted cued — taaki Play tap par player ready mile
+   aur gaana usi tap me seedha baje. Deck .prewarm me render
+   hota hai par dikhta nahi (display:none me YouTube player
+   so jata hai); Play par openDeck use .on bana deta hai.
+   Data Saver / 2G par prewarm nahi — Play tap par player
+   wahi banega (autoplay embed + fallback window raksha hai). */
+var prewarmWanted=false,prewarmDone=false;
+function prewarmPlayers(){
+ if(IS_FILE||prewarmDone)return;
+ prewarmWanted=true;
+ loadAPI();
+ if(yt.apiReady)doPrewarm();
+}
+function doPrewarm(){
+ if(prewarmDone||yt.deckOpen||IS_FILE)return;
+ if(!yt.apiReady||!window.YT||!YT.Player)return;
+ if(yt.cur.player||yt.cur.creating){prewarmDone=true;return}
+ try{
+  var conn=navigator.connection;
+  if(conn&&(conn.saveData||/^(slow-)?2g$/.test(conn.effectiveType||"")))return;
+ }catch(e){}
+ var song=null,spareSong=null;
+ for(var i=0;i<VISIT_SONGS.length;i++){
+  if(!VISIT_SONGS[i].local){
+   if(!song)song=VISIT_SONGS[i];
+   else{spareSong=VISIT_SONGS[i];break}
+  }
+ }
+ if(!song)return;
+ prewarmDone=true;
+ var deck=$("deck");
+ if(deck&&!yt.deckOpen){
+  deck.classList.add("prewarm");
+  try{deck.inert=true}catch(e){}
+ }
+ yt.cur.creating=true;createPlayerIn(yt.cur,song);
+ if(spareSong&&!yt.spareP.player&&!yt.spareP.creating){
+  yt.spareP.creating=true;createPlayerIn(yt.spareP,spareSong);
+ }
+}
+(function(){
+ function firstTouch(){
+  document.removeEventListener("pointerdown",firstTouch,true);
+  document.removeEventListener("keydown",firstTouch,true);
+  prewarmPlayers();
+ }
+ document.addEventListener("pointerdown",firstTouch,true);
+ document.addEventListener("keydown",firstTouch,true);
+})();
 function onPlayerReadyFor(w){
- w.ready=true;w.creating=false;
+ w.ready=true;w.creating=false;w.broken=false;
  if(w!==yt.cur){
   try{w.player.mute();w.player.setVolume(0)}catch(e){}
   if(yt.deckOpen)preloadSpare(true); /* spare ready: cue the next song */
@@ -6264,7 +6374,7 @@ function onPlayerReadyFor(w){
   preloadSpare();
  }else if(yt.deckOpen&&song&&!song.local){
   /* cue: hook par khada rakho; pehli baar window + red \u25B6 dikhega */
-  yt.needsNative=!yt.everPlayed;
+  yt.needsNative=!yt.everPlayed&&yt.nativeFallback; /* window sirf fallback khula ho tab */
   try{
    if(yt.everPlayed){yt.player.mute();yt.player.setVolume(0)}
    else{yt.player.unMute();yt.player.setVolume(100)}
@@ -6310,17 +6420,17 @@ function onPlayerStateFor(w,e){
     var stillMuted=false;
     try{stillMuted=!!(yt.player&&yt.player.isMuted&&yt.player.isMuted())}catch(e){}
     if(yt.playing&&stillMuted){
-     yt.needsNative=true;
+     yt.nativeFallback=true;yt.needsNative=true;yt.soundReveal=true;clearDirectTimer();
      setAgent("Video par sound on karo \u2014 phir gaana yahin bajega",true);
      updatePlayUI();
     }else if(yt.playing){
-     yt.everPlayed=true;yt.needsNative=false;
+     markSoundOn();
      updatePlayUI();
     }
    },700);
    updatePlayUI();preloadSpare();return;
   }
-  yt.everPlayed=true;yt.needsNative=false; /* sound aa gaya: window collapse */
+  markSoundOn(); /* sound aa gaya: window collapse */
   yt.errors=0;
   hideFallback();
   clearSkipLoading(true); /* gaana baj raha hai: SKIP slash ke baad wapas */
@@ -6342,7 +6452,7 @@ function onPlayerStateFor(w,e){
   }
   if(yt.songStarted&&!yt.wantPlay){
    setAgent("Paused "+fmt(yt.current)+" par \u2014 upar \u25B6 dabao, wahin se chalega");
-  }else if(!yt.everPlayed&&yt.deckOpen&&yt.wantPlay){
+  }else if(!yt.everPlayed&&yt.needsNative&&yt.deckOpen&&yt.wantPlay){
    /* red \u25B6 abhi dabana hai: window khuli hai, guidance wahi,
       gaana skip nahi hota — jitna time lage, lage */
    setAgent(firstTapAgent(),true);
@@ -6369,6 +6479,7 @@ function onPlayerErrorFor(w,e){
  onPlayerError(e);
 }
 function onPlayerError(e){
+ clearDirectTimer();
  /* Error 153 = "Video player configuration error": YouTube refuses
     the embed from this origin (a downloaded file:// page, or a
     blocked embed). Every song would fail the same way, so never
@@ -6412,6 +6523,7 @@ function renderBlockedPanel(song){
  $("video-loading").style.display="none";
 }
 function showFallback(msg,loadFailure,kind){
+ clearDirectTimer();
  /* Genuine load failure (the embed is blocked here, e.g. inside the
     Muse panel): never leave a black box — the window area becomes
     the song artwork/title with a big open-in-browser button, plus
@@ -6445,9 +6557,8 @@ function hideFallback(){
 /* mode: "cue" = hook par khada rakho baad ke Play tap ke liye;
    "user" = tap (Play set / card / SKIP / queue);
    "auto" = hook-out / ended / genuine-error advance.
-   Pehli baar window khulti hai aur red \u25B6 dabana padta hai;
-   sound unlock ke baad user/auto dono me gaana seedha bajta
-   hai. Skip sirf genuine embed error par, slow gaane par kabhi
+   User/auto dono me gaana seedha bajta hai; window sirf
+   direct start fail hone par fallback me khulti hai. Skip sirf genuine embed error par, slow gaane par kabhi
    nahi. */
 function playCurrent(mode){
  var song=curSong();if(!song)return;
@@ -6456,7 +6567,7 @@ function playCurrent(mode){
  pauseLocalAudio();
  yt.duration=0;yt.current=hookIn(song);yt.songStarted=false;
  yt.playing=false;yt.advancing=false;
- yt.needsNative=!yt.everPlayed; /* pehli baar window + red \u25B6 */
+ yt.needsNative=!yt.everPlayed&&yt.nativeFallback; /* window sirf fallback khula ho tab */
  hideFallback();
  renderDeck(); /* also pre-cues the next song in the spare */
  if(IS_FILE){
@@ -6466,7 +6577,7 @@ function playCurrent(mode){
  }
  if(mode==="cue"){
   yt.wantPlay=false;
-  yt.needsNative=!yt.everPlayed; /* pehli baar window + red \u25B6 */
+  yt.needsNative=!yt.everPlayed&&yt.nativeFallback; /* window sirf fallback khula ho tab */
   clearSkipLoading();
   if(yt.player&&yt.ready){
    try{
@@ -6968,7 +7079,7 @@ function advance(mode,withSlash){
    agentHoldUntil=0;
    if(!yt.deckOpen||curSong()!==target)return;
    if(yt.playing)localAgentPlaying(target);
-   else if(!yt.everPlayed&&state.mode==="youtube")
+   else if(!yt.everPlayed&&yt.needsNative&&state.mode==="youtube")
     setAgent(firstTapAgent(),true);
   },transMs+300);
  }
@@ -7234,6 +7345,7 @@ function togglePlay(){
   stopSlashWipe(); /* pausing ends the slash */
   if(mix.active){cancelMixForPause();return}
   yt.wantPlay=false;
+  clearDirectTimer();
   clearSkipLoading();
   try{yt.player.pauseVideo()}catch(e){}
   yt.playing=false;
@@ -7288,7 +7400,7 @@ function startTick(){
   if(!mix.active&&yt.playing&&yt.wantPlay&&(yt.muted||yt.volume===0)&&yt.targetVolume>0)applySound();
   /* mute wala gaana unmute ho gaya: sound unlock, window collapse */
   if(yt.playing&&!yt.everPlayed&&yt.muted===false&&yt.volume>0){
-   yt.everPlayed=true;yt.needsNative=false;updatePlayUI();
+   markSoundOn();updatePlayUI();
   }
   var song=curSong();
   if(yt.playing&&yt.wantPlay&&song&&yt.duration&&!yt.advancing&&!mix.active&&!waveDrag&&state.queue.length>1){
@@ -7320,6 +7432,7 @@ function openDeck(){
  void deck.offsetHeight; /* deck on screen before the player is created in the tap */
 }
 function closeDeck(){
+ clearDirectTimer();
  if(typeof closeNextPicker==="function")closeNextPicker(false);
  stopSlashWipe();clearSkipLoading();agentHoldUntil=0;clearTimeout(agentRestoreTimer);
  pendingFlip=null;clearSongGhosts();
@@ -7624,7 +7737,7 @@ function setHookMode(on){
  if(!yt.songStarted&&!yt.wantPlay){
   /* kuch baj nahi raha: sirf cue ka start point naye mode ke
      hisab se set hota hai, ye restart nahi hai */
-  yt.needsNative=!yt.everPlayed;yt.current=hookIn(song);
+  yt.needsNative=!yt.everPlayed&&yt.nativeFallback; /* window sirf fallback khula ho tab */yt.current=hookIn(song);
   if(yt.player&&yt.ready){
    try{
     if(yt.everPlayed){yt.player.mute();yt.player.setVolume(0)}
@@ -7740,12 +7853,9 @@ $("deck-scroll").addEventListener("click",function(e){
   t=t.parentNode;
  }
  if(!yt.songStarted){
-  /* pehli baar khaali jagah tap karne se kuch nahi bajta —
-     guidance wapas red \u25B6 par le jao; sound unlock ke baad
-     tap gaana seedha bajata hai */
-  if(!yt.everPlayed&&state.mode==="youtube"&&!yt.loadFailed){
-   yt.needsNative=true;setAgent(firstTapAgent(),true);updatePlayUI();
-  }else if(yt.wantPlay&&state.mode==="youtube")playWithSound(true);
+  /* khaali jagah tap bhi play tap hai: gaana seedha shuru,
+     na baje to fallback window khud khul jayegi */
+  if(state.mode==="youtube"&&!yt.loadFailed)playWithSound(true);
   return;
  }
  togglePlay();
@@ -8392,8 +8502,8 @@ if(window.requestIdleCallback)
  requestIdleCallback(restoreSavedMedia,{timeout:PERF_LITE?3500:1800});
 else setTimeout(restoreSavedMedia,PERF_LITE?1500:700);
 
-/* Sirf API script idle par load hota hai; players deck khulne
-   par hi bante hain, pehle se garam nahi rakhe jate.
+/* API script idle par load hota hai; players pehle tap
+   (splash) par garam ho jate hain — prewarmPlayers dekho.
    Under file:// YouTube cannot embed, so nothing loads there. */
 function preloadAPI(){
  if(IS_FILE)return;
@@ -9328,8 +9438,10 @@ start();
     return;
    }
    installBtn.disabled=true;
-   /* BeforeInstallPromptEvent ka native install dialog kholo */
-   promptEvent.prompt();
+   /* BeforeInstallPromptEvent ka native install dialog kholo
+      (bracket notation: ye window.prompt wala dialog nahi hai,
+      PWA install wala event method hai) */
+   promptEvent["prompt"]();
    var choice=promptEvent.userChoice;
    window.__pahadiInstallPrompt=null;
    if(choice&&choice.then){
